@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Track your daily expenses — works offline." />
+    <meta name="theme-color" content="#006a60" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1513" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <title>Expense Diary</title>
+    <script type="module" crossorigin src="./assets/index-CWZyEPfa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DPEEY94y.css">
+  <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
+  <body>
+    <!-- ============ DASHBOARD ============ -->
+    <div id="view-dashboard" class="view">
+      <header class="top-app-bar">
+        <h1 class="title">Expenses</h1>
+        <md-icon-button id="open-settings" aria-label="Settings"><md-icon data-icon="settings"></md-icon></md-icon-button>
+      </header>
+
+      <main class="content">
+        <nav class="month-bar" aria-label="Choose month">
+          <md-icon-button id="prev-month" aria-label="Previous month"><md-icon data-icon="chevron_left"></md-icon></md-icon-button>
+          <md-text-button id="month-label" aria-label="Pick a month">
+            <md-icon slot="icon" data-icon="calendar"></md-icon>
+            <span id="month-text"></span>
+          </md-text-button>
+          <md-icon-button id="next-month" aria-label="Next month"><md-icon data-icon="chevron_right"></md-icon></md-icon-button>
+        </nav>
+
+        <section class="summary-card" aria-live="polite">
+          <div class="summary-label" id="summary-label">Spent this month</div>
+          <div class="summary-total" id="summary-total">0</div>
+          <div class="summary-stats">
+            <div><span class="stat-value" id="stat-count">0</span><span class="stat-label">entries</span></div>
+            <div><span class="stat-value" id="stat-avg">0</span><span class="stat-label">avg / day</span></div>
+            <div><span class="stat-value" id="stat-max">0</span><span class="stat-label">highest day</span></div>
+          </div>
+        </section>
+
+        <section id="breakdown-card" class="breakdown-card" hidden>
+          <div class="card-title">By category</div>
+          <div id="breakdown" role="list"></div>
+        </section>
+
+        <div id="filter-bar" class="filter-bar" hidden>
+          <md-input-chip id="filter-chip" remove-only></md-input-chip>
+          <span class="filter-total" id="filter-total"></span>
+        </div>
+
+        <div id="entry-list"></div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <md-icon data-icon="receipt"></md-icon>
+          <p class="empty-title">No expenses for this month</p>
+          <p class="empty-text">Tap <b>Add expense</b> to record one.</p>
+        </div>
+      </main>
+
+      <md-fab id="add-fab" variant="primary" label="Add expense" aria-label="Add expense">
+        <md-icon slot="icon" data-icon="add"></md-icon>
+      </md-fab>
+    </div>
+
+    <!-- ============ SETTINGS ============ -->
+    <div id="view-settings" class="view" hidden>
+      <header class="top-app-bar">
+        <md-icon-button id="close-settings" aria-label="Back"><md-icon data-icon="arrow_back"></md-icon></md-icon-button>
+        <h1 class="title">Settings</h1>
+      </header>
+      <main class="content">
+        <h2 class="section-title">Preferences</h2>
+        <div class="settings-card padded">
+          <md-outlined-select id="currency-select" label="Currency"></md-outlined-select>
+        </div>
+
+        <h2 class="section-title">Categories</h2>
+        <md-list class="settings-card" id="cat-list"></md-list>
+
+        <h2 class="section-title">Backup</h2>
+        <md-list class="settings-card">
+          <md-list-item type="button" id="export-btn">
+            <md-icon slot="start" data-icon="download"></md-icon>
+            <div slot="headline">Export data</div>
+            <div slot="supporting-text">Download all entries &amp; settings as a compressed <code>.json.gz</code> file</div>
+          </md-list-item>
+          <md-list-item type="button" id="share-btn" hidden>
+            <md-icon slot="start" data-icon="share"></md-icon>
+            <div slot="headline">Share backup</div>
+            <div slot="supporting-text">Send the backup file to Drive, email or another app</div>
+          </md-list-item>
+          <md-divider></md-divider>
+          <md-list-item type="button" id="import-btn">
+            <md-icon slot="start" data-icon="upload"></md-icon>
+            <div slot="headline">Import data</div>
+            <div slot="supporting-text">Restore from a <code>.json.gz</code> backup file</div>
+          </md-list-item>
+        </md-list>
+        <input type="file" id="import-file" accept=".gz,.json,application/gzip,application/json" hidden />
+
+        <h2 class="section-title">Storage</h2>
+        <md-list class="settings-card">
+          <md-list-item type="button" id="persist-btn">
+            <md-icon slot="start" data-icon="storage"></md-icon>
+            <div slot="headline">Persistent storage</div>
+            <div slot="supporting-text" id="persist-text">Checking…</div>
+          </md-list-item>
+          <md-list-item>
+            <md-icon slot="start" data-icon="payments"></md-icon>
+            <div slot="headline">Saved entries</div>
+            <div slot="supporting-text" id="count-text">–</div>
+          </md-list-item>
+          <md-divider></md-divider>
+          <md-list-item type="button" id="wipe-btn" class="danger">
+            <md-icon slot="start" data-icon="delete"></md-icon>
+            <div slot="headline">Delete all data</div>
+            <div slot="supporting-text">Permanently remove every entry from this device</div>
+          </md-list-item>
+        </md-list>
+
+        <p class="about">Expense Diary · data is stored only on this device (IndexedDB via Dexie).</p>
+      </main>
+    </div>
+
+    <!-- ============ ENTRY DIALOG ============ -->
+    <md-dialog id="entry-dialog">
+      <div slot="headline" id="entry-title">Add expense</div>
+      <form slot="content" id="entry-form" method="dialog" novalidate>
+        <md-outlined-text-field id="f-date" label="Date" type="date" required></md-outlined-text-field>
+        <md-outlined-text-field id="f-desc" label="Description"></md-outlined-text-field>
+        <div class="category-row">
+          <md-outlined-select id="f-cat" label="Category"></md-outlined-select>
+          <md-filled-tonal-icon-button id="new-cat-btn" type="button" aria-label="New category" title="New category">
+            <md-icon data-icon="add"></md-icon>
+          </md-filled-tonal-icon-button>
+        </div>
+        <div id="amounts" class="amounts"></div>
+        <div class="entry-total">
+          <span class="entry-total-label">Total</span>
+          <span class="entry-total-value" id="entry-total">0</span>
+        </div>
+        <div class="entry-breakdown" id="entry-breakdown"></div>
+      </form>
+      <div slot="actions">
+        <md-text-button id="entry-delete" class="danger" hidden>Delete</md-text-button>
+        <span class="spacer"></span>
+        <md-text-button id="entry-cancel">Cancel</md-text-button>
+        <md-filled-button id="entry-save">Save</md-filled-button>
+      </div>
+    </md-dialog>
+
+    <!-- ============ CATEGORY DIALOG ============ -->
+    <md-dialog id="cat-dialog">
+      <div slot="headline" id="cat-title">New category</div>
+      <form slot="content" id="cat-form" method="dialog" novalidate>
+        <md-outlined-text-field id="cat-name" label="Category name" maxlength="40" autofocus></md-outlined-text-field>
+        <div class="swatch-label">Colour</div>
+        <div id="cat-colors" class="swatches" role="radiogroup" aria-label="Colour"></div>
+      </form>
+      <div slot="actions">
+        <md-text-button id="cat-delete" class="danger" hidden>Delete</md-text-button>
+        <span class="spacer"></span>
+        <md-text-button id="cat-cancel">Cancel</md-text-button>
+        <md-filled-button id="cat-save">Create</md-filled-button>
+      </div>
+    </md-dialog>
+
+    <!-- ============ MONTH PICKER ============ -->
+    <md-dialog id="month-dialog">
+      <div slot="headline" class="year-row">
+        <md-icon-button id="prev-year" aria-label="Previous year"><md-icon data-icon="chevron_left"></md-icon></md-icon-button>
+        <span id="year-text"></span>
+        <md-icon-button id="next-year" aria-label="Next year"><md-icon data-icon="chevron_right"></md-icon></md-icon-button>
+      </div>
+      <div slot="content" id="month-grid" class="month-grid"></div>
+      <div slot="actions">
+        <md-text-button id="this-month-btn">This month</md-text-button>
+        <md-text-button id="month-cancel">Cancel</md-text-button>
+      </div>
+    </md-dialog>
+
+    <!-- ============ GENERIC CONFIRM ============ -->
+    <md-dialog id="confirm-dialog">
+      <div slot="headline" id="confirm-title"></div>
+      <div slot="content" id="confirm-text"></div>
+      <div slot="actions" id="confirm-actions"></div>
+    </md-dialog>
+
+    <div id="snackbar" class="snackbar" role="status" aria-live="polite">
+      <span id="snackbar-text"></span>
+      <md-text-button id="snackbar-action" hidden></md-text-button>
+    </div>
+
+  </body>
+</html>
