@@ -17,8 +17,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Expense Diary</title>
-    <script type="module" crossorigin src="./assets/index-bjJKqD-j.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-vPfpn-J6.css">
+    <script type="module" crossorigin src="./assets/index-kBF-F8mQ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Du2Yfe7a.css">
   <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
   <body>
     <!-- ================= HOME ================= -->
@@ -192,6 +192,7 @@
         <md-icon-button id="entry-close" aria-label="Close"><md-icon data-icon="close"></md-icon></md-icon-button>
         <h1 class="title" id="entry-title">Add expense</h1>
         <md-icon-button id="entry-delete" aria-label="Delete expense" hidden><md-icon data-icon="delete"></md-icon></md-icon-button>
+        <md-filled-button id="entry-save">Save</md-filled-button>
       </header>
       <main class="content">
         <form id="entry-form" novalidate onsubmit="return false">
@@ -211,9 +212,6 @@
           <div class="entry-breakdown" id="entry-breakdown"></div>
         </form>
       </main>
-      <md-fab id="entry-save" class="page-fab" variant="primary" label="Save" aria-label="Save expense">
-        <md-icon slot="icon" data-icon="check"></md-icon>
-      </md-fab>
     </section>
 
     <!-- ================= ADD / EDIT CATEGORY (full page) ================= -->
@@ -222,6 +220,7 @@
         <md-icon-button id="catp-close" aria-label="Close"><md-icon data-icon="close"></md-icon></md-icon-button>
         <h1 class="title" id="catp-title">New category</h1>
         <md-icon-button id="catp-delete" aria-label="Delete category" hidden><md-icon data-icon="delete"></md-icon></md-icon-button>
+        <md-filled-button id="catp-save">Save</md-filled-button>
       </header>
       <main class="content">
         <form id="catp-form" class="stack-form" novalidate onsubmit="return false">
@@ -237,9 +236,6 @@
           <div id="catp-stats" class="catp-stats" hidden></div>
         </form>
       </main>
-      <md-fab id="catp-save" class="page-fab" variant="primary" label="Save" aria-label="Save category">
-        <md-icon slot="icon" data-icon="check"></md-icon>
-      </md-fab>
     </section>
 
     <!-- ================= BOTTOM NAVIGATION ================= -->
