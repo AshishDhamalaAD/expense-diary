@@ -2,17 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="description" content="Track your daily expenses — works offline." />
-    <meta name="theme-color" content="#f4fbf8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1513" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" id="meta-theme" content="#f4fbf8" />
+    <script>
+      // Apply the saved theme before first paint (mirrored from IndexedDB into localStorage).
+      try {
+        var t = localStorage.getItem('theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Expense Diary</title>
-    <script type="module" crossorigin src="./assets/index-DE2OkX-i.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Bdb3DYI3.css">
+    <script type="module" crossorigin src="./assets/index-bjJKqD-j.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-vPfpn-J6.css">
   <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
   <body>
     <!-- ================= HOME ================= -->
@@ -120,6 +126,16 @@
     <section id="page-settings" class="page" hidden>
       <header class="top-app-bar"><h1 class="title">Settings</h1></header>
       <main class="content">
+        <h2 class="section-title">Appearance</h2>
+        <div class="settings-card padded">
+          <div class="swatch-label">Theme</div>
+          <div class="segmented three" id="theme-switch" role="radiogroup" aria-label="Theme">
+            <button type="button" role="radio" data-theme-opt="system" aria-checked="true"><md-icon data-icon="check"></md-icon>System<md-ripple></md-ripple></button>
+            <button type="button" role="radio" data-theme-opt="light" aria-checked="false"><md-icon data-icon="check"></md-icon>Light<md-ripple></md-ripple></button>
+            <button type="button" role="radio" data-theme-opt="dark" aria-checked="false"><md-icon data-icon="check"></md-icon>Dark<md-ripple></md-ripple></button>
+          </div>
+        </div>
+
         <h2 class="section-title">Preferences</h2>
         <div class="settings-card padded">
           <md-outlined-select id="currency-select" label="Currency"></md-outlined-select>
@@ -176,7 +192,6 @@
         <md-icon-button id="entry-close" aria-label="Close"><md-icon data-icon="close"></md-icon></md-icon-button>
         <h1 class="title" id="entry-title">Add expense</h1>
         <md-icon-button id="entry-delete" aria-label="Delete expense" hidden><md-icon data-icon="delete"></md-icon></md-icon-button>
-        <md-filled-button id="entry-save">Save</md-filled-button>
       </header>
       <main class="content">
         <form id="entry-form" novalidate onsubmit="return false">
@@ -196,6 +211,35 @@
           <div class="entry-breakdown" id="entry-breakdown"></div>
         </form>
       </main>
+      <md-fab id="entry-save" class="page-fab" variant="primary" label="Save" aria-label="Save expense">
+        <md-icon slot="icon" data-icon="check"></md-icon>
+      </md-fab>
+    </section>
+
+    <!-- ================= ADD / EDIT CATEGORY (full page) ================= -->
+    <section id="page-category" class="page no-nav" hidden>
+      <header class="top-app-bar">
+        <md-icon-button id="catp-close" aria-label="Close"><md-icon data-icon="close"></md-icon></md-icon-button>
+        <h1 class="title" id="catp-title">New category</h1>
+        <md-icon-button id="catp-delete" aria-label="Delete category" hidden><md-icon data-icon="delete"></md-icon></md-icon-button>
+      </header>
+      <main class="content">
+        <form id="catp-form" class="stack-form" novalidate onsubmit="return false">
+          <md-outlined-text-field id="catp-name" label="Category name" maxlength="40"></md-outlined-text-field>
+          <div>
+            <div class="swatch-label">Colour</div>
+            <div id="catp-colors" class="swatches big" role="radiogroup" aria-label="Colour"></div>
+          </div>
+          <div class="catp-preview" aria-hidden="true">
+            <span class="swatch-label">Preview</span>
+            <span class="catp-preview-row"><span class="cat-dot" id="catp-dot"></span><span id="catp-preview-name">Category</span></span>
+          </div>
+          <div id="catp-stats" class="catp-stats" hidden></div>
+        </form>
+      </main>
+      <md-fab id="catp-save" class="page-fab" variant="primary" label="Save" aria-label="Save category">
+        <md-icon slot="icon" data-icon="check"></md-icon>
+      </md-fab>
     </section>
 
     <!-- ================= BOTTOM NAVIGATION ================= -->
@@ -208,14 +252,13 @@
 
     <!-- ================= CATEGORY POPUP ================= -->
     <md-dialog id="cat-dialog">
-      <div slot="headline" id="cat-title">New category</div>
+      <div slot="headline">New category</div>
       <form slot="content" id="cat-form" method="dialog" novalidate>
         <md-outlined-text-field id="cat-name" label="Category name" maxlength="40" autofocus></md-outlined-text-field>
         <div class="swatch-label">Colour</div>
         <div id="cat-colors" class="swatches" role="radiogroup" aria-label="Colour"></div>
       </form>
       <div slot="actions">
-        <md-text-button id="cat-delete" class="danger" hidden>Delete</md-text-button>
         <span class="spacer"></span>
         <md-text-button id="cat-cancel">Cancel</md-text-button>
         <md-filled-button id="cat-save">Create</md-filled-button>
