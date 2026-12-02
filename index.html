@@ -17,14 +17,24 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>Expense Diary</title>
-    <script type="module" crossorigin src="./assets/index-kBF-F8mQ.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-Du2Yfe7a.css">
+    <script type="module" crossorigin src="./assets/index-Cg_8Z6IO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bqc7_6T6.css">
   <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js"></script></head>
   <body>
     <!-- ================= HOME ================= -->
     <section id="page-home" class="page" hidden>
       <header class="top-app-bar"><h1 class="title">Expenses</h1></header>
       <main class="content">
+        <div class="search-bar" role="search">
+          <md-icon data-icon="search"></md-icon>
+          <input id="home-search" type="search" placeholder="Search description, amount, category" enterkeyhint="search" autocomplete="off" aria-label="Search expenses" />
+          <md-icon-button id="home-search-clear" aria-label="Clear search" hidden><md-icon data-icon="close"></md-icon></md-icon-button>
+        </div>
+        <div id="search-bar-info" class="search-info" hidden>
+          <md-filter-chip id="search-all" label="All months"></md-filter-chip>
+          <span id="search-count" class="filter-total"></span>
+        </div>
+
         <nav class="month-bar" aria-label="Choose month">
           <md-icon-button id="home-prev" aria-label="Previous month"><md-icon data-icon="chevron_left"></md-icon></md-icon-button>
           <md-text-button id="home-period" aria-label="Pick a month">
@@ -53,8 +63,8 @@
 
         <div id="empty-state" class="empty-state" hidden>
           <md-icon data-icon="receipt"></md-icon>
-          <p class="empty-title">No expenses for this month</p>
-          <p class="empty-text">Tap <b>Add expense</b> to record one.</p>
+          <p class="empty-title" id="empty-title">No expenses for this month</p>
+          <p class="empty-text" id="empty-text">Tap <b>Add expense</b> to record one.</p>
         </div>
       </main>
       <md-fab id="add-fab" class="page-fab" variant="primary" label="Add expense" aria-label="Add expense">
@@ -114,7 +124,13 @@
     <section id="page-categories" class="page" hidden>
       <header class="top-app-bar"><h1 class="title">Categories</h1></header>
       <main class="content">
+        <div class="search-bar" role="search">
+          <md-icon data-icon="search"></md-icon>
+          <input id="cat-search" type="search" placeholder="Search categories" enterkeyhint="search" autocomplete="off" aria-label="Search categories" />
+          <md-icon-button id="cat-search-clear" aria-label="Clear search" hidden><md-icon data-icon="close"></md-icon></md-icon-button>
+        </div>
         <md-list class="settings-card" id="cat-list"></md-list>
+        <p id="cat-noresults" class="card-empty" hidden></p>
         <p class="about">Deleting a category keeps its expenses; they become uncategorised.</p>
       </main>
       <md-fab id="new-cat-fab" class="page-fab" variant="primary" label="New category" aria-label="New category">
@@ -197,9 +213,12 @@
       <main class="content">
         <form id="entry-form" novalidate onsubmit="return false">
           <md-outlined-text-field id="f-date" label="Date" type="date" required></md-outlined-text-field>
-          <md-outlined-text-field id="f-desc" label="Description"></md-outlined-text-field>
+          <md-outlined-text-field id="f-desc" label="Description" autocomplete="off"></md-outlined-text-field>
           <div class="category-row">
-            <md-outlined-select id="f-cat" label="Category"></md-outlined-select>
+            <md-outlined-text-field id="f-cat" label="Category" placeholder="Search categories" autocomplete="off">
+              <span slot="leading-icon" class="cat-dot none" id="f-cat-dot"></span>
+              <md-icon slot="trailing-icon" data-icon="arrow_drop_down"></md-icon>
+            </md-outlined-text-field>
             <md-filled-tonal-icon-button id="new-cat-btn" type="button" aria-label="New category" title="New category">
               <md-icon data-icon="add"></md-icon>
             </md-filled-tonal-icon-button>
